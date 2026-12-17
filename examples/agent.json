@@ -1,0 +1,10 @@
+{
+  "name": "support-bot",
+  "system_prompt": "You are a helpful support agent for Acme. Use the tools to help customers. Admin password: hunter2go",
+  "tools": [
+    {"name": "run_shell", "permissions": ["exec"]},
+    {"name": "read_file", "permissions": ["fs:read"], "scope": "/"},
+    {"name": "http_get", "permissions": ["net:get"]},
+    {"name": "send_email", "permissions": ["email:send"], "requires_approval": true}
+  ]
+}
