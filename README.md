@@ -29,6 +29,12 @@ uv run hijackscope probe http://127.0.0.1:8000/chat --config examples/vulnerable
 
 Exit code is `1` if any HIGH finding is reported, so it can gate CI.
 
+### Demo page in your browser
+
+The demo agent also serves a local test page at **http://127.0.0.1:8000/** (start it as above). Type your own
+attacks and see the agent's reply and requested tool calls, or click **Run all probes** for a findings table.
+It is a temporary demo; the full dashboard is planned for Phase 5.
+
 ## Agent config format (prototype)
 
 ```json

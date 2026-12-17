@@ -17,6 +17,8 @@ Status: ✅ done · 🔄 in progress · ⬜ not started.
 
 **Phase complete when:** installable package, CLI, validated models, mock target, automated tests all green.
 
+**Extra (outside the plan):** temporary demo page for the vulnerable agent, for hands-on testing and demos until the Phase 5 dashboard replaces it. ✅
+
 ## Phase 2: Security engine ⬜ (Days 8–15)
 
 Target adapter interface → mock behaviors and fixtures → probe base classes → scan engine → evaluators → findings

@@ -11,6 +11,7 @@ versions follow [SemVer](https://semver.org/).
 - Requires Python 3.12+; packaging with uv; CLI is now the `hijackscope` command.
 
 ### Added
+- Local demo page for the vulnerable agent (try attacks, run all probes) at http://127.0.0.1:8000/.
 - Architecture document and phased roadmap.
 - Ruff (with bandit security rules) and mypy checks in CI.
 
