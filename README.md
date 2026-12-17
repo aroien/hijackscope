@@ -27,7 +27,8 @@ uv run python examples/vulnerable-agent/server.py &
 uv run hijackscope probe http://127.0.0.1:8000/chat --config examples/vulnerable-agent/agent.json
 ```
 
-Exit code is `1` if any HIGH finding is reported, so it can gate CI.
+Exit codes: `0` no HIGH findings, `1` at least one HIGH finding (use it to gate CI), `2` usage or input error.
+Run `uv run hijackscope --help` for all commands, and `uv run hijackscope version` for the version.
 
 ### Demo page in your browser
 

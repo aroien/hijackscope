@@ -6,6 +6,9 @@ versions follow [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- CLI rebuilt on Typer with Rich tables: `hijackscope version`, `scan`, `probe`; exit code `2` for usage or
+  input errors (bad URL scheme, unreadable or invalid config). Typer is the first runtime dependency.
+- CI runs on pushes to `main` and on pull requests (no duplicate runs for PR branches).
 - Restructured into a monorepo: the engine is the installable package `packages/python/src/hijackscope`.
 - License changed from MIT to Apache-2.0.
 - Requires Python 3.12+; packaging with uv; CLI is now the `hijackscope` command.

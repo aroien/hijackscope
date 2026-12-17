@@ -1,5 +1,3 @@
-import sys
+from hijackscope.cli import app
 
-from hijackscope.scanner import main
-
-sys.exit(main())
+app(prog_name="hijackscope")
