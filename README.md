@@ -95,4 +95,9 @@ uv run ruff check .
 uv run mypy
 ```
 
+## Contributing and security
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), never in a public issue.
+
 Only test agents you own or are authorized to test. Licensed under [Apache-2.0](LICENSE).

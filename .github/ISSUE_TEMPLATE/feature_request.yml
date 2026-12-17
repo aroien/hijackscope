@@ -1,0 +1,36 @@
+name: Feature or probe proposal
+description: Propose a feature, probe, evaluator or integration.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What risk or need does this address, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Concrete, checkable conditions for "done".
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: implementation
+    attributes:
+      label: Technical implementation
+      description: Proposed design, affected modules, and how it stays safe (no real side effects during scans).
+  - type: textarea
+    id: tests
+    attributes:
+      label: Tests
+      description: How it will be tested, including false-positive and edge cases.
+  - type: textarea
+    id: docs
+    attributes:
+      label: Documentation
+      description: What docs need to change. For probes, the framework references (e.g. OWASP LLM Top 10, MITRE ATLAS).
