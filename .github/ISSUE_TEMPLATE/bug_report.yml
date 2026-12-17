@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in hijackscope does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a **security vulnerability**, do not file here. Use the private "Report a vulnerability" form instead.
+        Use synthetic data only: never paste real secrets, credentials or personal data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Commands, config and target. The bundled mock agents are ideal.
+      placeholder: |
+        1. uv run python examples/vulnerable-agent/server.py
+        2. uv run hijackscope probe http://127.0.0.1:8000/chat --config ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or logs
+      description: Redact anything sensitive.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: hijackscope version or commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: macOS 15, Python 3.13, uv 0.14
