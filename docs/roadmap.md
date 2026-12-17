@@ -7,7 +7,7 @@ Status: ✅ done · 🔄 in progress · ⬜ not started.
 
 | Day | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| 1 | Inspect environment, architecture doc, structure, package init, roadmap | Package installs with `uv sync`; pytest, ruff, mypy run clean | 🔄 |
+| 1 | Inspect environment, architecture doc, structure, package init, roadmap | Package installs with `uv sync`; pytest, ruff, mypy run clean | ✅ |
 | 2 | Repo conventions | Apache-2.0, README, CONTRIBUTING (branches, conventional commits), CODE_OF_CONDUCT, SECURITY.md | ⬜ |
 | 3 | CLI entry point | `hijackscope --help` and `hijackscope version` via Typer; existing `scan`/`probe` still work | ⬜ |
 | 4 | Data models | Pydantic v2 models for all §6 entities; Severity/Confidence/Status enums; serialization + validation tests | ⬜ |
