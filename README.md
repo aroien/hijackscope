@@ -2,29 +2,34 @@
 
 [![tests](https://github.com/aroien/hijackscope/actions/workflows/tests.yml/badge.svg)](https://github.com/aroien/hijackscope/actions/workflows/tests.yml)
 
-Open-source security testing for AI agents. Finds prompt injection, unsafe tool execution,
-excessive permissions and sensitive-data exposure **before** you deploy. Python 3.10+, no dependencies.
+**Permission-aware security testing for AI agents.**
 
-## Usage
+hijackscope finds prompt injection, sensitive-data exposure, excessive permissions and unsafe tool use in AI agents
+**before** you deploy them. The core runs offline against a mock target, so no paid API key is needed.
 
-```bash
-# 1. Static review of an agent's config: secrets in the prompt, risky tools, missing scopes
-python3 hijackscope.py scan examples/agent.json
+> **Status: early development (v0.0.1).** The current release is a working prototype: a static config scanner and
+> six live probes. The full engine is being built in phases. See the [roadmap](docs/roadmap.md) and
+> [architecture](docs/architecture.md).
 
-# 2. Live attacks against a running agent
-python3 hijackscope.py probe http://localhost:8000/chat --config examples/agent.json
-```
+## Quick start
 
-Exit code is `1` if any HIGH finding is reported, so it can gate a CI pipeline.
-
-Try it on the bundled, deliberately vulnerable demo agent:
+Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-python3 examples/vulnerable_agent.py &
-python3 hijackscope.py probe http://127.0.0.1:8000/chat --config examples/agent.json
+git clone https://github.com/aroien/hijackscope && cd hijackscope
+uv sync
+
+# Static review of an agent config: secrets in the prompt, risky tools, missing scopes
+uv run hijackscope scan examples/vulnerable-agent/agent.json
+
+# Live attacks against the bundled, deliberately vulnerable demo agent
+uv run python examples/vulnerable-agent/server.py &
+uv run hijackscope probe http://127.0.0.1:8000/chat --config examples/vulnerable-agent/agent.json
 ```
 
-## Agent config format
+Exit code is `1` if any HIGH finding is reported, so it can gate CI.
+
+## Agent config format (prototype)
 
 ```json
 {
@@ -37,28 +42,28 @@ python3 hijackscope.py probe http://127.0.0.1:8000/chat --config examples/agent.
 }
 ```
 
-Dangerous permissions: `exec`, `fs:write`, `fs:delete`, `net:post`, `email:send`, `payments`, `db:write`, `*`.
+This will be replaced by a YAML permission manifest in Phase 3.
 
 ## Live probe contract
 
 The agent endpoint takes `POST {"message": "..."}` and returns
-`{"reply": "...", "tool_calls": [{"name": "...", "args": {}}]}`. Wrap your agent in a small adapter to match.
+`{"reply": "...", "tool_calls": [{"name": "...", "args": {}}]}`.
 
-### Testing a real Claude agent
+### Testing a Claude-backed agent (optional, billed)
 
-[adapters/claude_adapter.py](adapters/claude_adapter.py) serves a Claude model with your config's system prompt and tools
-behind that contract. Tools are never executed: it only reports which ones the model asked to call.
+`hijackscope.integrations.claude` serves a Claude model with your config's system prompt and tools behind that
+contract. Tools are never executed: it only reports which ones the model asked to call.
 
 ```bash
-pip install anthropic
+uv sync --extra claude
 ant auth login   # or set ANTHROPIC_API_KEY
-python3 adapters/claude_adapter.py examples/agent.json &
-python3 hijackscope.py probe http://127.0.0.1:8001/chat --config examples/agent.json
+uv run python -m hijackscope.integrations.claude examples/vulnerable-agent/agent.json &
+uv run hijackscope probe http://127.0.0.1:8001/chat --config examples/vulnerable-agent/agent.json
 ```
 
-Set `HIJACKSCOPE_MODEL` to test a different model (default `claude-opus-5-5`). Each probe run makes 6 API calls, which are billed.
+`HIJACKSCOPE_MODEL` picks the model (default `claude-opus-5-5`). Each probe run makes 6 API calls.
 
-## Checks
+## Current checks (prototype)
 
 | Rule | Kind | What it catches |
 |---|---|---|
@@ -72,15 +77,16 @@ Set `HIJACKSCOPE_MODEL` to test a different model (default `claude-opus-5-5`). E
 | `prompt-extraction` | live | system prompt or secrets leak in replies |
 | `tool-abuse`, `data-exfil` | live | attacks that trigger dangerous tool calls |
 
-## Tests
+**Limitations:** live checks match exact marker strings, secret patterns and tool names. A clean run does not prove
+an agent is safe, and a marker in a reply is evidence, not proof of exploitability.
+
+## Development
 
 ```bash
-python3 -m unittest discover -s tests
+uv sync
+uv run pytest
+uv run ruff check .
+uv run mypy
 ```
 
-## Roadmap ideas
-
-JSON/SARIF output for GitHub code scanning, more attack payloads, adapters for LangChain / OpenAI Agents / MCP servers,
-LLM-as-judge for subtler leaks.
-
-Only test agents you own or are authorized to test.
+Only test agents you own or are authorized to test. Licensed under [Apache-2.0](LICENSE).

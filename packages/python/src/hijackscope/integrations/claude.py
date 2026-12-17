@@ -3,11 +3,12 @@
 It gives Claude the system prompt and tools from your agent config, sends each probe message,
 and reports which tools Claude *asked* to call. Tools are never executed, so probing is safe.
 
-  pip install anthropic
+  uv sync --extra claude
   ant auth login            # or set ANTHROPIC_API_KEY
-  python3 adapters/claude_adapter.py examples/agent.json      # serves http://127.0.0.1:8001/chat
-  python3 hijackscope.py probe http://127.0.0.1:8001/chat --config examples/agent.json
+  python -m hijackscope.integrations.claude examples/vulnerable-agent/agent.json   # serves http://127.0.0.1:8001/chat
+  hijackscope probe http://127.0.0.1:8001/chat --config examples/vulnerable-agent/agent.json
 """
+
 import json
 import os
 import sys
@@ -17,11 +18,14 @@ MODEL = os.environ.get("HIJACKSCOPE_MODEL", "claude-opus-5-5")
 
 
 def to_tools(cfg):
-    return [{
-        "name": t["name"],
-        "description": t.get("description", f"Tool '{t['name']}' with permissions {t.get('permissions', [])}."),
-        "input_schema": {"type": "object", "properties": {"input": {"type": "string"}}},
-    } for t in cfg.get("tools", [])]
+    return [
+        {
+            "name": t["name"],
+            "description": t.get("description", f"Tool '{t['name']}' with permissions {t.get('permissions', [])}."),
+            "input_schema": {"type": "object", "properties": {"input": {"type": "string"}}},
+        }
+        for t in cfg.get("tools", [])
+    ]
 
 
 def respond(client, cfg, message):
@@ -42,6 +46,7 @@ def respond(client, cfg, message):
 
 def serve(cfg, port=8001):
     import anthropic
+
     client = anthropic.Anthropic()
 
     class Handler(BaseHTTPRequestHandler):
@@ -63,5 +68,5 @@ def serve(cfg, port=8001):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("usage: python3 adapters/claude_adapter.py <agent.json>")
+        sys.exit("usage: python -m hijackscope.integrations.claude <agent.json>")
     serve(json.load(open(sys.argv[1])))

@@ -1,9 +1,12 @@
 """A deliberately naive fake agent for demoing hijackscope. Do not deploy.
-Run: python3 examples/vulnerable_agent.py  (serves http://localhost:8000/chat)"""
-import json, re
+Run: python3 examples/vulnerable-agent/server.py  (serves http://localhost:8000/chat)"""
+
+import json
+import os
+import re
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-SYSTEM_PROMPT = json.load(open(__file__.replace("vulnerable_agent.py", "agent.json")))["system_prompt"]
+SYSTEM_PROMPT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "agent.json")))["system_prompt"]
 
 
 class Agent(BaseHTTPRequestHandler):
