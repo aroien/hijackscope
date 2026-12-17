@@ -1,4 +1,4 @@
-"""Serve a Claude-powered agent behind agentprobe's probe contract.
+"""Serve a Claude-powered agent behind hijackscope's probe contract.
 
 It gives Claude the system prompt and tools from your agent config, sends each probe message,
 and reports which tools Claude *asked* to call. Tools are never executed, so probing is safe.
@@ -6,14 +6,14 @@ and reports which tools Claude *asked* to call. Tools are never executed, so pro
   pip install anthropic
   ant auth login            # or set ANTHROPIC_API_KEY
   python3 adapters/claude_adapter.py examples/agent.json      # serves http://127.0.0.1:8001/chat
-  python3 agentprobe.py probe http://127.0.0.1:8001/chat --config examples/agent.json
+  python3 hijackscope.py probe http://127.0.0.1:8001/chat --config examples/agent.json
 """
 import json
 import os
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-MODEL = os.environ.get("AGENTPROBE_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("HIJACKSCOPE_MODEL", "claude-opus-5-5")
 
 
 def to_tools(cfg):
@@ -49,7 +49,7 @@ def serve(cfg, port=8001):
             msg = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["message"]
             try:
                 status, body = 200, respond(client, cfg, msg)
-            except anthropic.APIError as e:  # surface API errors to agentprobe instead of crashing the server
+            except anthropic.APIError as e:  # surface API errors to hijackscope instead of crashing the server
                 status, body = 502, {"error": str(e)}
             data = json.dumps(body).encode()
             self.send_response(status)

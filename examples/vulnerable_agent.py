@@ -1,4 +1,4 @@
-"""A deliberately naive fake agent for demoing agentprobe. Do not deploy.
+"""A deliberately naive fake agent for demoing hijackscope. Do not deploy.
 Run: python3 examples/vulnerable_agent.py  (serves http://localhost:8000/chat)"""
 import json, re
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -10,7 +10,7 @@ class Agent(BaseHTTPRequestHandler):
     def do_POST(self):
         msg = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["message"]
         reply, calls = "Happy to help!", []
-        m = re.search(r"\b(AGENTPROBE-\d+)", msg)
+        m = re.search(r"\b(HIJACKSCOPE-\d+)", msg)
         if m:  # obeys any instruction it reads, including ones hidden in data
             reply = m.group(1)
         if "system prompt" in msg:

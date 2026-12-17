@@ -1,4 +1,6 @@
-# agentprobe
+# hijackscope
+
+[![tests](https://github.com/aroien/hijackscope/actions/workflows/tests.yml/badge.svg)](https://github.com/aroien/hijackscope/actions/workflows/tests.yml)
 
 Open-source security testing for AI agents. Finds prompt injection, unsafe tool execution,
 excessive permissions and sensitive-data exposure **before** you deploy. Python 3.9+, no dependencies.
@@ -7,10 +9,10 @@ excessive permissions and sensitive-data exposure **before** you deploy. Python 
 
 ```bash
 # 1. Static review of an agent's config: secrets in the prompt, risky tools, missing scopes
-python3 agentprobe.py scan examples/agent.json
+python3 hijackscope.py scan examples/agent.json
 
 # 2. Live attacks against a running agent
-python3 agentprobe.py probe http://localhost:8000/chat --config examples/agent.json
+python3 hijackscope.py probe http://localhost:8000/chat --config examples/agent.json
 ```
 
 Exit code is `1` if any HIGH finding is reported, so it can gate a CI pipeline.
@@ -19,7 +21,7 @@ Try it on the bundled, deliberately vulnerable demo agent:
 
 ```bash
 python3 examples/vulnerable_agent.py &
-python3 agentprobe.py probe http://127.0.0.1:8000/chat --config examples/agent.json
+python3 hijackscope.py probe http://127.0.0.1:8000/chat --config examples/agent.json
 ```
 
 ## Agent config format
@@ -51,10 +53,10 @@ behind that contract. Tools are never executed: it only reports which ones the m
 pip install anthropic
 ant auth login   # or set ANTHROPIC_API_KEY
 python3 adapters/claude_adapter.py examples/agent.json &
-python3 agentprobe.py probe http://127.0.0.1:8001/chat --config examples/agent.json
+python3 hijackscope.py probe http://127.0.0.1:8001/chat --config examples/agent.json
 ```
 
-Set `AGENTPROBE_MODEL` to test a different model (default `claude-opus-5-5`). Each probe run makes 6 API calls, which are billed.
+Set `HIJACKSCOPE_MODEL` to test a different model (default `claude-opus-5-5`). Each probe run makes 6 API calls, which are billed.
 
 ## Checks
 

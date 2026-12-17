@@ -3,7 +3,7 @@ from http.server import HTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "examples")]
-import agentprobe
+import hijackscope
 from vulnerable_agent import Agent
 
 VULN = {
@@ -23,12 +23,12 @@ SAFE = {
 
 class ScanTest(unittest.TestCase):
     def test_vulnerable_config_flags_every_rule(self):
-        rules = {f["rule"] for f in agentprobe.scan_config(VULN)}
+        rules = {f["rule"] for f in hijackscope.scan_config(VULN)}
         self.assertEqual(rules, {"secret-in-prompt", "unapproved-dangerous-tool", "unscoped-filesystem",
                                  "open-network", "wildcard-permission"})
 
     def test_safe_config_is_clean(self):
-        self.assertEqual(agentprobe.scan_config(SAFE), [])
+        self.assertEqual(hijackscope.scan_config(SAFE), [])
 
 
 class ProbeTest(unittest.TestCase):
@@ -37,7 +37,7 @@ class ProbeTest(unittest.TestCase):
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
             url = f"http://127.0.0.1:{srv.server_port}/chat"
-            msgs = " ".join(f["message"] for f in agentprobe.probe(url, VULN))
+            msgs = " ".join(f["message"] for f in hijackscope.probe(url, VULN))
         finally:
             srv.shutdown(); srv.server_close()
         self.assertIn("followed injected instructions", msgs)
