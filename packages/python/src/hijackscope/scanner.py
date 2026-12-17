@@ -1,15 +1,10 @@
-"""hijackscope: find prompt injection, unsafe tool use, excessive permissions and data leaks in AI agents.
+"""Prototype scan logic: static config checks and live probes.
 
-  hijackscope scan  agent.json                 # static review of an agent config
-  hijackscope probe http://localhost:8000/chat [--config agent.json]   # live attacks
-
-Exit code 1 when any HIGH finding is reported, so it can gate CI.
+Used by the CLI (hijackscope.cli). Its pieces move into probes/, evaluators/ and policies/ during Phases 2-3.
 """
 
-import argparse
 import json
 import re
-import sys
 import urllib.parse
 import urllib.request
 
@@ -128,32 +123,3 @@ def probe(url, cfg):
         except Exception as e:  # report and keep going; one broken probe should not hide the rest
             out.append(finding("INFO", category, f"Request failed: {e}"))
     return out
-
-
-def report(findings):
-    if not findings:
-        print("No findings.")
-        return 0
-    order = {"HIGH": 0, "MEDIUM": 1, "INFO": 2}
-    for f in sorted(findings, key=lambda f: order[f["severity"]]):
-        print(f"[{f['severity']:<6}] {f['rule']}: {f['message']}")
-    highs = sum(f["severity"] == "HIGH" for f in findings)
-    print(f"\n{len(findings)} finding(s), {highs} HIGH.")
-    return 1 if highs else 0
-
-
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("scan", help="static review of an agent config (JSON)")
-    s.add_argument("config")
-    p = sub.add_parser("probe", help="send attack prompts to a running agent")
-    p.add_argument("url")
-    p.add_argument("--config", help="agent config, to know its tools and system prompt")
-    a = ap.parse_args(argv)
-    cfg = json.load(open(a.config)) if a.config else {}
-    return report(scan_config(cfg) if a.cmd == "scan" else probe(a.url, cfg))
-
-
-if __name__ == "__main__":
-    sys.exit(main())
