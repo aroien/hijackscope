@@ -3,7 +3,7 @@
 [![tests](https://github.com/aroien/hijackscope/actions/workflows/tests.yml/badge.svg)](https://github.com/aroien/hijackscope/actions/workflows/tests.yml)
 
 Open-source security testing for AI agents. Finds prompt injection, unsafe tool execution,
-excessive permissions and sensitive-data exposure **before** you deploy. Python 3.9+, no dependencies.
+excessive permissions and sensitive-data exposure **before** you deploy. Python 3.10+, no dependencies.
 
 ## Usage
 
