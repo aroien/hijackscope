@@ -56,6 +56,24 @@ literature review.)
 Packages are created when the milestone that fills them starts, so the tree never holds empty placeholders.
 The Next.js dashboard (`apps/web`) is a separate app that only talks to the API (Phase 5); `docker/` arrives in Phase 7.
 
+## Data model (`hijackscope.core.models`)
+
+All models are Pydantic v2, reject unknown fields and require timezone-aware timestamps.
+
+| Model | Purpose |
+|---|---|
+| `Finding` | One weakness: severity **and** a separate confidence, ≥1 `Evidence`, reproduction steps, `Remediation`, framework references. `id` is unique per scan; `fingerprint` (sha256) is stable across scans for regression. |
+| `Evidence`, `Remediation`, `FrameworkReference` | Parts of a finding. Evidence `content` holds already-redacted text or nothing. |
+| `Target` | What is tested: `mock` (no URL), `http` (URL required, http/https only) or `provider`. |
+| `Probe`, `TestCase`, `TestResult`, `ToolCall` | A probe yields test cases (one or more user turns); each run produces a result with status, redacted excerpt and requested tool calls. |
+| `ScanConfiguration`, `Scan` | Scan settings (timeouts, concurrency, retention; raw responses **off** by default) and one scan run. |
+| `SecurityPolicy` | Pass/fail rules, e.g. fail on HIGH findings with at least MEDIUM confidence. |
+| `PermissionManifest`, `ToolPermission` | Declared tool access (`read` / `write` / `restricted`) and approvals. Only structure is validated; unsafe declarations are reported by the auditor. |
+| `ScanBaseline`, `ScanComparison` | Regression: new / resolved / persistent fingerprints and severity or confidence changes. |
+
+Known gaps, closed in later phases: target URLs are not yet checked against private or cloud-metadata addresses
+(SSRF protection, Phase 7), and `Evidence.redacted` records redaction but does not perform it (Module 2).
+
 ## Current state (prototype, v0.0.1)
 
 `scanner.py` is the original single-file prototype: a static config scanner and six live probes with
