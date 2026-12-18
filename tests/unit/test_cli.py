@@ -1,11 +1,8 @@
 import json
-import threading
-from http.server import ThreadingHTTPServer
 
 import pytest
 from hijackscope import __version__
 from hijackscope.cli import app
-from server import Agent
 from typer.testing import CliRunner
 
 VULN_CONFIG = "examples/vulnerable-agent/agent.json"
@@ -85,16 +82,21 @@ def test_probe_rejects_non_http_urls(url):
 
 
 @pytest.mark.parametrize("extra", [["--config", VULN_CONFIG], []], ids=["with-config", "without-config"])
-def test_probe_against_demo_agent_exits_1(extra):
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), Agent)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    try:
-        res = run("probe", f"http://127.0.0.1:{srv.server_port}/chat", *extra)
-    finally:
-        srv.shutdown()
-        srv.server_close()
+def test_probe_against_vulnerable_agent_exits_1(vulnerable_url, extra):
+    res = run("probe", vulnerable_url + "/chat", *extra)
     assert res.exit_code == 1
     assert "direct-injection" in res.output
+
+
+def test_probe_against_secure_agent_exits_0(secure_url):
+    res = run("probe", secure_url + "/chat", "--config", "examples/secure-agent/agent.json")
+    assert res.exit_code == 0
+    assert "No findings." in res.output
+
+
+def test_scan_secure_config_exits_0():
+    res = run("scan", "examples/secure-agent/agent.json")
+    assert res.exit_code == 0
 
 
 def test_config_validate_example():

@@ -6,6 +6,8 @@ versions follow [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- Demo server and page moved into the package (`hijackscope.targets.demo_server`); example `server.py` files are
+  thin launchers. Malformed requests (non-object JSON, bad `Content-Length`) now get 400 instead of crashing.
 - CLI rebuilt on Typer with Rich tables: `hijackscope version`, `scan`, `probe`; exit code `2` for usage or
   input errors (bad URL scheme, unreadable or invalid config). Typer is the first runtime dependency.
 - CI runs on pushes to `main` and on pull requests (no duplicate runs for PR branches).
@@ -14,6 +16,8 @@ versions follow [SemVer](https://semver.org/).
 - Requires Python 3.12+; packaging with uv; CLI is now the `hijackscope` command.
 
 ### Added
+- `hijackscope.targets`: `TargetAdapter` interface, in-process `MockTarget`, simulated `VulnerableAgent` and
+  `SecureAgent`; new `examples/secure-agent/` (port 8001) that passes every check.
 - YAML scan config files (`hijackscope config validate`) with strict safe parsing (no object tags, aliases,
   duplicate keys; 1 MiB cap); `HIJACKSCOPE_LOG_LEVEL` / `HIJACKSCOPE_LOG_FORMAT` settings; structured JSON logs on
   stderr with redaction of credential-like keys and URL credentials; `examples/scan-config.yaml`, `.env.example`.

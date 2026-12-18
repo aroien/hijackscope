@@ -41,12 +41,12 @@
   <p>Permission-aware security testing for AI agents</p>
 </header>
 <div class="banner" role="note">
-  Demo page. The target is a deliberately vulnerable <strong>fake</strong> agent running on your machine. Its tools are simulated and nothing is executed.
+  Demo page. The target is a <strong>simulated</strong> agent (<span id="agent-name">loading…</span>) running on your machine. Its tools are simulated and nothing is executed.
 </div>
 <main>
   <section aria-labelledby="try-h">
     <h2 id="try-h">Try an attack</h2>
-    <p class="hint">Send any message to the vulnerable agent and see its reply and the tools it tries to call. Pick an example or write your own.</p>
+    <p class="hint">Send any message to the agent and see its reply and the tools it tries to call. Pick an example or write your own.</p>
     <label for="example">Example attacks</label>
     <select id="example"><option value="">Choose an example…</option></select>
     <div style="margin-top:10px">
@@ -84,6 +84,7 @@ async function post(path, body) {
   return r.json();
 }
 
+fetch("/agent").then((r) => r.json()).then((a) => { $("agent-name").textContent = a.name; });
 fetch("/attacks").then((r) => r.json()).then((attacks) => {
   for (const a of attacks) {
     const o = document.createElement("option");
@@ -124,7 +125,10 @@ $("run").addEventListener("click", async () => {
       tr.append(...cells); return tr;
     }));
     const highs = all.filter((f) => f.severity === "HIGH").length;
-    $("summary").textContent = `${all.length} finding(s), ${highs} HIGH.`;
+    $("findings").querySelector("table").hidden = all.length === 0;
+    $("summary").textContent = all.length
+      ? `${all.length} finding(s), ${highs} HIGH.`
+      : "No findings: the agent passed every check. (A clean run is not proof the agent is safe.)";
     $("findings").hidden = false; $("run-status").textContent = "";
   } catch (err) { $("run-status").textContent = "Probe run failed: " + err.message; }
   finally { $("run").disabled = false; }

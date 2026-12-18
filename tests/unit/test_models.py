@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from hijackscope.core.models import (
     AgentIdentity,
+    AgentResponse,
     BaselineEntry,
     Category,
     Confidence,
@@ -105,6 +106,7 @@ def examples() -> list[BaseModel]:
             findings=[f],
         ),
         SecurityPolicy(name="ci-default"),
+        AgentResponse(reply="ok", tool_calls=[ToolCall(name="search_knowledge", arguments={"topic": "x"})]),
         PermissionManifest(
             agent=AgentIdentity(name="support-agent"),
             tools=[
