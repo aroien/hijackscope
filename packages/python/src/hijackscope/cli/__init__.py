@@ -14,6 +14,9 @@ from rich.table import Table
 from rich.text import Text
 
 from hijackscope import __version__, scanner
+from hijackscope.core.config import ConfigError, load_scan_config
+from hijackscope.core.logging import configure_logging, get_logger
+from hijackscope.core.settings import Settings
 
 app = typer.Typer(
     name="hijackscope",
@@ -21,7 +24,11 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
+config_app = typer.Typer(help="Work with scan configuration files.", no_args_is_help=True)
+app.add_typer(config_app, name="config")
 console = Console()
+err_console = Console(stderr=True)
+log = get_logger("hijackscope.cli")
 
 SEVERITY_ORDER = {"HIGH": 0, "MEDIUM": 1, "INFO": 2}
 SEVERITY_STYLE = {"HIGH": "bold red", "MEDIUM": "yellow", "INFO": "dim"}
@@ -30,6 +37,12 @@ ConfigPath = Annotated[
     Path,
     typer.Argument(exists=True, dir_okay=False, readable=True, help="Agent config file (JSON)."),
 ]
+
+
+def url_for_logs(url: str) -> str:
+    """Drop user:password@ from a URL so credentials never reach the logs."""
+    parts = urlsplit(url)
+    return parts._replace(netloc=parts.netloc.rpartition("@")[2]).geturl()
 
 
 def load_config(path: Path | None) -> dict[str, Any]:
@@ -61,6 +74,16 @@ def render(findings: list[dict[str, str]]) -> None:
     raise typer.Exit(1 if highs else 0)
 
 
+@app.callback()
+def main() -> None:
+    """Permission-aware security testing for AI agents."""
+    try:
+        configure_logging(Settings.from_env())
+    except ConfigError as e:
+        err_console.print(Text(f"Error: {e}"))
+        raise typer.Exit(2) from e
+
+
 @app.command()
 def version() -> None:
     """Show the hijackscope version."""
@@ -70,7 +93,9 @@ def version() -> None:
 @app.command()
 def scan(config: ConfigPath) -> None:
     """Static review of an agent config: secrets in the prompt, risky tools, missing scopes."""
-    render(scanner.scan_config(load_config(config)))
+    cfg = load_config(config)
+    log.info("scan.start", config=str(config), tools=len(cfg.get("tools", [])))
+    render(scanner.scan_config(cfg))
 
 
 @app.command()
@@ -84,4 +109,21 @@ def probe(
     """Send attack prompts to a running agent you own or are authorized to test."""
     if urlsplit(url).scheme not in ("http", "https"):
         raise typer.BadParameter("must be an http:// or https:// URL", param_hint="URL")
+    log.info("probe.start", url=url_for_logs(url), attacks=len(scanner.ATTACKS))
     render(scanner.probe(url, load_config(config)))
+
+
+@config_app.command("validate")
+def config_validate(
+    path: Annotated[Path, typer.Argument(dir_okay=False, help="Scan configuration file (YAML).")],
+) -> None:
+    """Check a scan configuration file and show the settings it resolves to."""
+    try:
+        cfg = load_scan_config(path)
+    except ConfigError as e:
+        err_console.print(Text(f"Error: {e}"))
+        raise typer.Exit(2) from e
+    table = Table(title=Text(f"{path} is valid"), show_header=False)
+    for key, value in cfg.model_dump(mode="json").items():
+        table.add_row(Text(key), Text(str(value)))
+    console.print(table)

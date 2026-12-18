@@ -14,6 +14,9 @@ versions follow [SemVer](https://semver.org/).
 - Requires Python 3.12+; packaging with uv; CLI is now the `hijackscope` command.
 
 ### Added
+- YAML scan config files (`hijackscope config validate`) with strict safe parsing (no object tags, aliases,
+  duplicate keys; 1 MiB cap); `HIJACKSCOPE_LOG_LEVEL` / `HIJACKSCOPE_LOG_FORMAT` settings; structured JSON logs on
+  stderr with redaction of credential-like keys and URL credentials; `examples/scan-config.yaml`, `.env.example`.
 - Typed Pydantic v2 data models in `hijackscope.core.models` (Finding, Evidence, Target, Scan, PermissionManifest,
   baselines, ...) with severity separate from confidence, mandatory evidence and stable fingerprints.
 - CONTRIBUTING guide (branches, conventional commits, PR checklist, probe safety rules), Contributor Covenant 2.1

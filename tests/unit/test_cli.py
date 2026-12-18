@@ -95,3 +95,35 @@ def test_probe_against_demo_agent_exits_1(extra):
         srv.server_close()
     assert res.exit_code == 1
     assert "direct-injection" in res.output
+
+
+def test_config_validate_example():
+    res = run("config", "validate", "examples/scan-config.yaml")
+    assert res.exit_code == 0
+    assert "is valid" in res.output and "demo-agent" in res.output
+
+
+def test_config_validate_rejects_invalid(tmp_path):
+    res = run("config", "validate", write(tmp_path, "target: demo-agent\nmax_concurrency: 0\n", "scan.yaml"))
+    assert res.exit_code == 2
+    assert "max_concurrency" in res.output
+
+
+def test_invalid_env_setting_exits_2():
+    res = runner.invoke(app, ["version"], env={"HIJACKSCOPE_LOG_LEVEL": "loud", "COLUMNS": "200"})
+    assert res.exit_code == 2
+    assert "log_level" in res.output
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("http://user:pa55@127.0.0.1:8000/chat?x=1", "http://127.0.0.1:8000/chat?x=1"),
+        ("https://token@agent.example.test/chat", "https://agent.example.test/chat"),
+        ("http://127.0.0.1:8000/chat", "http://127.0.0.1:8000/chat"),
+    ],
+)
+def test_url_for_logs_strips_credentials(url, expected):
+    from hijackscope.cli import url_for_logs
+
+    assert url_for_logs(url) == expected
