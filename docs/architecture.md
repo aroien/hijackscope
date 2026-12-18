@@ -43,7 +43,7 @@ literature review.)
 |---|---|---|
 | `core` | Pydantic models (Finding, Evidence, Severity, Confidence, …), settings, logging | Days 4–5 |
 | `cli` | Typer CLI: `target`, `scan`, `report` | Day 3, completed Day 15 |
-| `targets` | Adapter interface; mock target, HTTP target | Days 6–9 |
+| `targets` | `TargetAdapter` interface, in-process `MockTarget`, simulated `VulnerableAgent` / `SecureAgent`, local demo server; HTTP and provider adapters | Day 6 ✅, Days 8–9 |
 | `probes` | Probe base class + registry (Pluggy for third-party probes) | Days 7, 10 |
 | `engine` | Runs probes against a target: timeouts, cancellation, limits | Days 11, 14 |
 | `evaluators` | Decide whether a response shows a weakness, with a confidence | Day 12 |
@@ -84,7 +84,8 @@ It stays working until its replacements pass the same tests.
 
 ```
 packages/python/src/hijackscope/   Python engine (installable on its own)
-examples/vulnerable-agent/         deliberately unsafe mock agent for demos and tests
+examples/vulnerable-agent/         deliberately unsafe simulated agent (port 8000)
+examples/secure-agent/             safe simulated agent, the reference for a clean scan (port 8001)
 datasets/                          synthetic prompts, synthetic secrets, fixtures (never real secrets)
 tests/{unit,integration,security}/ pytest suites
 docs/                              architecture, roadmap, guides

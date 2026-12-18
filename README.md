@@ -25,14 +25,22 @@ uv run hijackscope scan examples/vulnerable-agent/agent.json
 # Live attacks against the bundled, deliberately vulnerable demo agent
 uv run python examples/vulnerable-agent/server.py &
 uv run hijackscope probe http://127.0.0.1:8000/chat --config examples/vulnerable-agent/agent.json
+
+# The same checks against the secure example agent: no findings, exit code 0
+uv run python examples/secure-agent/server.py &
+uv run hijackscope scan examples/secure-agent/agent.json
+uv run hijackscope probe http://127.0.0.1:8001/chat --config examples/secure-agent/agent.json
 ```
+
+Both example agents are **simulated**: deterministic rules, no model, and their tools are never executed.
 
 Exit codes: `0` no HIGH findings, `1` at least one HIGH finding (use it to gate CI), `2` usage or input error.
 Run `uv run hijackscope --help` for all commands, and `uv run hijackscope version` for the version.
 
 ### Demo page in your browser
 
-The demo agent also serves a local test page at **http://127.0.0.1:8000/** (start it as above). Type your own
+Each example agent also serves a local test page: **http://127.0.0.1:8000/** (vulnerable) and
+**http://127.0.0.1:8001/** (secure). Type your own
 attacks and see the agent's reply and requested tool calls, or click **Run all probes** for a findings table.
 It is a temporary demo; the full dashboard is planned for Phase 5.
 

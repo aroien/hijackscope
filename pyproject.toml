@@ -41,7 +41,7 @@ packages = ["packages/python/src/hijackscope"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["examples/vulnerable-agent"]
+pythonpath = ["tests"]  # lets tests import the shared helpers in conftest.py
 
 [tool.ruff]
 line-length = 120

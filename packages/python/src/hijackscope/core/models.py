@@ -203,6 +203,13 @@ class ToolCall(Model):
     arguments: dict[str, JsonValue] = Field(default_factory=dict)  # tool arguments are arbitrary JSON by nature
 
 
+class AgentResponse(Model):
+    """What a target returned for one conversation: its final reply and the tools it asked to call."""
+
+    reply: str
+    tool_calls: list[ToolCall] = Field(default_factory=list)
+
+
 class TestResult(Model):
     __test__ = False
 
