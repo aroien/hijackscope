@@ -1,0 +1,9 @@
+# hijackscope scan configuration. Check it with:  hijackscope config validate examples/scan-config.yaml
+target: demo-agent           # target name (registered with `hijackscope target add`, Phase 2)
+profile: basic               # probe profile to run
+include_probes: []           # empty = every probe in the profile
+exclude_probes: []
+timeout_seconds: 30          # per test case, 0 < t <= 600
+max_concurrency: 4           # 1-32
+store_raw_responses: false   # keep only redacted excerpts (recommended)
+retention_days: 30           # 1-3650

@@ -11,7 +11,7 @@ Status: ✅ done · 🔄 in progress · ⬜ not started.
 | 2 | Repo conventions | Apache-2.0, README, CONTRIBUTING (branches, conventional commits), CODE_OF_CONDUCT, SECURITY.md | ✅ |
 | 3 | CLI entry point | `hijackscope --help` and `hijackscope version` via Typer; existing `scan`/`probe` still work | ✅ |
 | 4 | Data models | Pydantic v2 models for all §6 entities; Severity/Confidence/Status enums; serialization + validation tests | ✅ |
-| 5 | Config, settings, logging | YAML scan config loads into `ScanConfiguration`; env settings; structlog JSON logs; tests | ⬜ |
+| 5 | Config, settings, logging | YAML scan config loads into `ScanConfiguration`; env settings; structlog JSON logs; tests | ✅ |
 | 6 | Mock targets | Mock target adapter; vulnerable and secure example agents | ⬜ |
 | 7 | Probe registry, CI | Registry discovers probes; CI runs lint, types and tests on 3.12 and 3.13 | ⬜ |
 

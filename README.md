@@ -36,6 +36,27 @@ The demo agent also serves a local test page at **http://127.0.0.1:8000/** (star
 attacks and see the agent's reply and requested tool calls, or click **Run all probes** for a findings table.
 It is a temporary demo; the full dashboard is planned for Phase 5.
 
+## Configuration
+
+**Scan config files** (YAML) set the target, probe profile, timeouts and data retention. See
+[examples/scan-config.yaml](examples/scan-config.yaml) and check a file with:
+
+```bash
+uv run hijackscope config validate examples/scan-config.yaml
+```
+
+Files are parsed safely: no Python object tags, YAML aliases or duplicate keys, and at most 1 MiB.
+
+**Environment variables** (see [.env.example](.env.example)):
+
+| Variable | Values | Default |
+|---|---|---|
+| `HIJACKSCOPE_LOG_LEVEL` | `debug`, `info`, `warning`, `error` | `warning` |
+| `HIJACKSCOPE_LOG_FORMAT` | `json`, `console` | `json` |
+
+Logs are structured and go to **stderr**, so results on stdout stay pipeable. Values under credential-like keys
+(`api_key`, `token`, `password`, ...) and credentials inside URLs are never written to logs.
+
 ## Agent config format (prototype)
 
 ```json
